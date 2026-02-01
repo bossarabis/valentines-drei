@@ -13,6 +13,7 @@
             height: 100vh;
             margin: 0;
             background-color: #FAEEE6;
+            overflow: hidden; /* prevents scrollbars from falling hearts */
         }
 
         #content {
@@ -22,6 +23,8 @@
             box-shadow: 0 8px 16px rgba(0,0,0,0.2);
             padding: 20px;
             text-align: center;
+            z-index: 10; /* stays above hearts */
+            position: relative;
         }
 
         #yesButton, #noButton {
@@ -35,22 +38,9 @@
             margin: 10px;
         }
 
-        #yesButton {
-            background-color: #4CAF50;
-            color: white;
-        }
-
-        #noButton {
-            background-color: #f44336;
-            color: white;
-        }
-
-        #noButton:disabled {
-            background-color: #ddd;
-            color: #666;
-            box-shadow: none;
-        }
-
+        #yesButton { background-color: #4CAF50; color: white; }
+        #noButton { background-color: #f44336; color: white; }
+        #noButton:disabled { background-color: #ddd; color: #666; box-shadow: none; }
         #yesButton:hover, #noButton:hover {
             box-shadow: 0 12px 20px rgba(0,0,0,0.24), 0 17px 50px rgba(0,0,0,0.19);
         }
@@ -59,24 +49,28 @@
             margin-top: 10px;
             font-size: 18px;
             color: #333;
+            z-index: 10;
+            position: relative;
         }
 
-        /* Falling heart style */
+        /* Falling heart */
         .heart {
             position: fixed;
-            top: -100px;
+            top: -50px;
             width: 50px;
             height: 50px;
-            background-image: url('valentines-day/heart.png'); /* your heart image path */
+            background-image: url('valentines-day/heart.png');
             background-size: contain;
             background-repeat: no-repeat;
-            animation: fall 4s linear infinite;
-            pointer-events: none; /* so clicks still work */
+            pointer-events: none; /* so buttons are clickable */
+            z-index: 1; /* behind content */
+            animation-name: fall;
+            animation-timing-function: linear;
         }
 
         @keyframes fall {
-            0% { transform: translateY(-100vh); }
-            100% { transform: translateY(100vh); }
+            0% { transform: translateY(-100px); }
+            100% { transform: translateY(110vh); }
         }
     </style>
 </head>
@@ -90,32 +84,31 @@
 
     <script>
         var noClickCount = 0;
-        var noButton = document.getElementById('noButton');
         var yesButton = document.getElementById('yesButton');
+        var noButton = document.getElementById('noButton');
         var message = document.getElementById('message');
 
         noButton.addEventListener('click', function() {
             noClickCount++;
             if (noClickCount <= 2) {
                 yesButton.style.fontSize = (30 + noClickCount*10) + 'px';
-                this.style.fontSize = (20 - noClickCount*5) + 'px';
+                noButton.style.fontSize = (20 - noClickCount*5) + 'px';
             } else {
-                this.style.position = 'absolute';
-                this.style.left = Math.random() * (window.innerWidth - 50) + 'px';
-                this.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+                noButton.style.position = 'absolute';
+                noButton.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+                noButton.style.top = Math.random() * (window.innerHeight - 50) + 'px';
                 message.innerText = noClickCount >= 10 ? 'sige na pwease? 🥹' : 'Are you sure?';
                 message.style.position = 'absolute';
-                message.style.left = this.style.left;
-                message.style.top = (parseFloat(this.style.top) + 50) + 'px';
+                message.style.left = noButton.style.left;
+                message.style.top = (parseFloat(noButton.style.top) + 50) + 'px';
             }
-            if (noClickCount >= 15) {
-                noButton.disabled = true;
-            }
+            if (noClickCount >= 15) { noButton.disabled = true; }
         });
 
         yesButton.addEventListener('click', function() {
             document.getElementById('question').innerText = 'Thank you! I’ll see you where our orbits cross. ✨💖';
-            // generate falling hearts
+
+            // Generate 50 falling hearts
             for (var i = 0; i < 50; i++) {
                 var heart = document.createElement('div');
                 heart.className = 'heart';
@@ -124,6 +117,7 @@
                 heart.style.animationDelay = Math.random() * 2 + 's';
                 document.body.appendChild(heart);
             }
+
             yesButton.style.display = 'none';
             noButton.style.display = 'none';
             message.style.display = 'none';
